@@ -37,6 +37,37 @@ describe("createAuthOptions", () => {
     });
   });
 
+  it("rejects credential account creation used by direct setPassword", async () => {
+    const before = options().databaseHooks?.account?.create?.before;
+
+    expect(before).toBeDefined();
+    await expect(
+      before?.(
+        {
+          providerId: "credential",
+        } as never,
+        null,
+      ),
+    ).rejects.toMatchObject({
+      status: "FORBIDDEN",
+      statusCode: 403,
+    });
+  });
+
+  it("does not interfere with non-credential account creation", async () => {
+    const before = options().databaseHooks?.account?.create?.before;
+
+    expect(before).toBeDefined();
+    await expect(
+      before?.(
+        {
+          providerId: "email-otp",
+        } as never,
+        null,
+      ),
+    ).resolves.toBeUndefined();
+  });
+
   it.each([
     "/email-otp/request-password-reset",
     "/forget-password/email-otp",

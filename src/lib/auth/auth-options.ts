@@ -50,6 +50,22 @@ export function createAuthOptions({
       provider: "pg",
       schema,
     }),
+    databaseHooks: {
+      account: {
+        create: {
+          async before(account) {
+            if (account.providerId !== "credential") {
+              return;
+            }
+
+            throw APIError.from("FORBIDDEN", {
+              code: "CREDENTIAL_ACCOUNTS_DISABLED",
+              message: "Credential accounts are disabled",
+            });
+          },
+        },
+      },
+    },
     hooks: {
       before: rejectPasswordRoutes,
     },
