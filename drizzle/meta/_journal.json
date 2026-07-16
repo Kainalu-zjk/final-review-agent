@@ -15,6 +15,13 @@
       "when": 1784192421926,
       "tag": "0001_blue_klaw",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784193478351,
+      "tag": "0002_curved_norman_osborn",
+      "breakpoints": true
     }
   ]
 }

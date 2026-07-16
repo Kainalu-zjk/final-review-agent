@@ -21,10 +21,9 @@ interface OtpEmailSenderDependencies {
   send: (message: EmailMessage) => Promise<EmailResult>;
 }
 
-const subjects: Record<OtpEmail["type"], string> = {
+const subjects: Record<Exclude<OtpEmail["type"], "forget-password">, string> = {
   "sign-in": "Your sign-in code",
   "email-verification": "Verify your email",
-  "forget-password": "Reset your password",
   "change-email": "Confirm your email change",
 };
 
@@ -33,6 +32,10 @@ export function createOtpEmailSender({
   send,
 }: OtpEmailSenderDependencies) {
   return async ({ email, otp, type }: OtpEmail): Promise<void> => {
+    if (type === "forget-password") {
+      throw new Error("Password authentication is disabled");
+    }
+
     const result = await send({
       from,
       to: email,

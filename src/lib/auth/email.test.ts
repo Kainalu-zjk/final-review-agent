@@ -43,4 +43,21 @@ describe("createOtpEmailSender", () => {
       }),
     ).rejects.toThrow("delivery failed");
   });
+
+  it("never sends password-reset OTP email", async () => {
+    const send = vi.fn();
+    const sendOtp = createOtpEmailSender({
+      from: "auth@example.com",
+      send,
+    });
+
+    await expect(
+      sendOtp({
+        email: "student@example.com",
+        otp: "123456",
+        type: "forget-password",
+      }),
+    ).rejects.toThrow("Password authentication is disabled");
+    expect(send).not.toHaveBeenCalled();
+  });
 });

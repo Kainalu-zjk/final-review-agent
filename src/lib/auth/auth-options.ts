@@ -1,5 +1,6 @@
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 
 import type { OtpEmail } from "./email";
@@ -13,6 +14,30 @@ interface AuthOptionsDependencies {
   secret?: string;
 }
 
+const passwordPaths = new Set([
+  "/email-otp/request-password-reset",
+  "/forget-password/email-otp",
+  "/email-otp/reset-password",
+  "/request-password-reset",
+  "/reset-password",
+  "/reset-password/:token",
+  "/sign-in/email",
+  "/sign-up/email",
+  "/verify-password",
+  "/change-password",
+]);
+
+const rejectPasswordRoutes = createAuthMiddleware(async (context) => {
+  if (!passwordPaths.has(context.path)) {
+    return;
+  }
+
+  throw APIError.from("NOT_FOUND", {
+    code: "NOT_FOUND",
+    message: "Not Found",
+  });
+});
+
 export function createAuthOptions({
   baseURL,
   database,
@@ -25,6 +50,15 @@ export function createAuthOptions({
       provider: "pg",
       schema,
     }),
+    hooks: {
+      before: rejectPasswordRoutes,
+    },
+    rateLimit: {
+      enabled: true,
+      max: 100,
+      storage: "database",
+      window: 60,
+    },
     secret,
     plugins: [
       emailOTP({
