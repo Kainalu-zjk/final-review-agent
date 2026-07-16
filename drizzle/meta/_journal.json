@@ -8,6 +8,13 @@
       "when": 1784191431271,
       "tag": "0000_panoramic_millenium_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784192421926,
+      "tag": "0001_blue_klaw",
+      "breakpoints": true
     }
   ]
 }
