@@ -8,6 +8,7 @@ import {
   text,
   timestamp,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 export const documentStatus = pgEnum("document_status", [
@@ -17,6 +18,19 @@ export const documentStatus = pgEnum("document_status", [
   "ready",
   "failed",
 ]);
+
+export const raptorNodeKind = pgEnum("raptor_node_kind", [
+  "summary",
+  "root",
+]);
+
+export const questionType = pgEnum("question_type", [
+  "multiple_choice",
+  "short_answer",
+  "comprehensive",
+]);
+
+const embeddingDimensions = 1024;
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -138,7 +152,152 @@ export const documents = pgTable("documents", {
     .notNull(),
 });
 
+export const chunks = pgTable(
+  "chunks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    chunkIndex: integer("chunk_index").notNull(),
+    title: text("title").notNull(),
+    content: text("content").notNull(),
+    sourceFile: text("source_file").notNull(),
+    embedding: vector("embedding", { dimensions: embeddingDimensions }),
+    pageNumber: integer("page_number"),
+    pptSlideNumber: integer("ppt_slide_number"),
+    startLine: integer("start_line"),
+    endLine: integer("end_line"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("chunks_owner_course_idx").on(table.ownerId, table.courseId),
+    index("chunks_document_idx").on(table.documentId),
+  ],
+);
+
+export const raptorNodes = pgTable(
+  "raptor_nodes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    documentId: uuid("document_id").references(() => documents.id, {
+      onDelete: "cascade",
+    }),
+    parentId: uuid("parent_id"),
+    level: integer("level").notNull(),
+    kind: raptorNodeKind("kind").default("summary").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull(),
+    embedding: vector("embedding", { dimensions: embeddingDimensions }).notNull(),
+    childChunkIds: text("child_chunk_ids").array().notNull(),
+    childNodeIds: text("child_node_ids").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("raptor_nodes_owner_course_idx").on(table.ownerId, table.courseId),
+    index("raptor_nodes_parent_idx").on(table.parentId),
+  ],
+);
+
+export const questions = pgTable(
+  "questions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    questionType: questionType("question_type").notNull(),
+    prompt: text("prompt").notNull(),
+    options: text("options").array(),
+    referenceAnswer: text("reference_answer").notNull(),
+    explanation: text("explanation").notNull(),
+    knowledgePoints: text("knowledge_points").array().notNull(),
+    sourceIds: text("source_ids").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("questions_owner_course_idx").on(table.ownerId, table.courseId)],
+);
+
+export const submissions = pgTable(
+  "submissions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    userAnswer: text("user_answer").notNull(),
+    score: integer("score").notNull(),
+    matchedKnowledgePoints: text("matched_knowledge_points").array().notNull(),
+    missingPoints: text("missing_points").array().notNull(),
+    improvedAnswer: text("improved_answer").notNull(),
+    feedback: text("feedback").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("submissions_owner_course_idx").on(table.ownerId, table.courseId),
+    index("submissions_question_idx").on(table.questionId),
+  ],
+);
+
+export const wrongAnswers = pgTable(
+  "wrong_answers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    submissionId: uuid("submission_id")
+      .notNull()
+      .references(() => submissions.id, { onDelete: "cascade" }),
+    knowledgePoints: text("knowledge_points").array().notNull(),
+    missingPoints: text("missing_points").array().notNull(),
+    improvedAnswer: text("improved_answer").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("wrong_answers_owner_course_idx").on(table.ownerId, table.courseId),
+    index("wrong_answers_question_idx").on(table.questionId),
+  ],
+);
+
 export type CourseRow = typeof courses.$inferSelect;
 export type NewCourseRow = typeof courses.$inferInsert;
 export type DocumentRow = typeof documents.$inferSelect;
 export type NewDocumentRow = typeof documents.$inferInsert;
+export type ChunkRow = typeof chunks.$inferSelect;
+export type NewChunkRow = typeof chunks.$inferInsert;
+export type RaptorNodeRow = typeof raptorNodes.$inferSelect;
+export type NewRaptorNodeRow = typeof raptorNodes.$inferInsert;
+export type QuestionRow = typeof questions.$inferSelect;
+export type NewQuestionRow = typeof questions.$inferInsert;
+export type SubmissionRow = typeof submissions.$inferSelect;
+export type NewSubmissionRow = typeof submissions.$inferInsert;
+export type WrongAnswerRow = typeof wrongAnswers.$inferSelect;
+export type NewWrongAnswerRow = typeof wrongAnswers.$inferInsert;

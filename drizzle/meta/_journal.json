@@ -22,6 +22,27 @@
       "when": 1784193478351,
       "tag": "0002_curved_norman_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1784351053785,
+      "tag": "0003_wise_master_mold",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1784353232952,
+      "tag": "0004_jazzy_lizard",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1784799269111,
+      "tag": "0005_large_archangel",
+      "breakpoints": true
     }
   ]
 }

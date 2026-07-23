@@ -1,5 +1,3 @@
-import "server-only";
-
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
@@ -14,3 +12,11 @@ export function createDatabase(databaseUrl?: string) {
 }
 
 export type Database = ReturnType<typeof createDatabase>;
+
+let database: Database | null = null;
+
+export function getDatabase() {
+  database ??= createDatabase();
+
+  return database;
+}
