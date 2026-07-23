@@ -689,8 +689,8 @@ export function CourseWorkspace() {
                           aria-pressed={activeDocument.id === document.id}
                           className={
                             activeDocument.id === document.id
-                              ? "w-full rounded-md border border-primary bg-primary/5 p-3 text-left ring-2 ring-primary/20 transition-colors"
-                              : "w-full rounded-md border border-border bg-background p-3 text-left transition-colors hover:bg-muted/50"
+                              ? "block w-full overflow-hidden rounded-md border border-primary bg-primary/5 p-3 text-left ring-2 ring-primary/20 transition-colors"
+                              : "block w-full overflow-hidden rounded-md border border-border bg-background p-3 text-left transition-colors hover:bg-muted/50"
                           }
                           key={document.id}
                           onClick={() => {
@@ -699,16 +699,16 @@ export function CourseWorkspace() {
                           }}
                           type="button"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="flex items-start gap-2 text-sm font-medium">
-                              <FileText className="mt-0.5 size-4 text-muted-foreground" />
+                          <div className="flex min-w-0 items-start justify-between gap-2">
+                            <span className="flex min-w-0 flex-1 items-start gap-2 break-words text-sm font-medium leading-5">
+                              <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                               {document.title}
                             </span>
-                            <Badge variant="outline" className="rounded-md">
+                            <Badge variant="outline" className="shrink-0 rounded-md">
                               {document.status}
                             </Badge>
                           </div>
-                          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          <p className="mt-1 break-all text-xs leading-5 text-muted-foreground">
                             {document.fileName}
                           </p>
                           <p className="mt-1 text-xs text-muted-foreground">
