@@ -156,6 +156,7 @@ export function CourseWorkspace() {
   >([]);
   const [answerStatus, setAnswerStatus] = useState<string>("");
   const [highlightedChunkId, setHighlightedChunkId] = useState<string>("");
+  const [previewPageNumber, setPreviewPageNumber] = useState<number | null>(null);
   const [questionStatus, setQuestionStatus] = useState<string>("");
   const [practiceQuestions, setPracticeQuestions] = useState<
     PracticeQuestion[]
@@ -193,6 +194,8 @@ export function CourseWorkspace() {
     setParseStatus("");
     setSaveStatus("");
     setParsedChunks([]);
+    setHighlightedChunkId("");
+    setPreviewPageNumber(null);
 
     if (uploadPreviewUrlRef.current) {
       URL.revokeObjectURL(uploadPreviewUrlRef.current);
@@ -511,10 +514,15 @@ export function CourseWorkspace() {
         );
   const documentPreviewUrl =
     activeDocument.kind === "sample"
-      ? `/api/sample-documents?fileName=${encodeURIComponent(activeDocument.fileName)}`
+      ? getSampleDocumentUrl(activeDocument.fileName)
       : uploadPreviewUrl;
+  const documentPreviewUrlWithLocation =
+    documentPreviewUrl && previewPageNumber
+      ? `${documentPreviewUrl}#page=${previewPageNumber}`
+      : documentPreviewUrl;
   const canInlinePreview =
-    activeDocument.fileType.toLowerCase() === "pdf" && Boolean(documentPreviewUrl);
+    activeDocument.fileType.toLowerCase() === "pdf" &&
+    Boolean(documentPreviewUrlWithLocation);
 
   function previewSampleDocument(document: (typeof sampleCourse.documents)[number]) {
     if (uploadPreviewUrlRef.current) {
@@ -537,6 +545,7 @@ export function CourseWorkspace() {
     setParseStatus("样例 PDF 已选中，可在右侧分段区查看已抽取预览。");
     setSaveStatus("");
     setHighlightedChunkId("");
+    setPreviewPageNumber(null);
   }
 
   function locateCitation(citation: AnswerCitation) {
@@ -544,11 +553,45 @@ export function CourseWorkspace() {
       return;
     }
 
+    const sampleDocument = sampleCourse.documents.find(
+      (document) => document.fileName === citation.sourceFile,
+    );
+
+    if (sampleDocument) {
+      if (uploadPreviewUrlRef.current) {
+        URL.revokeObjectURL(uploadPreviewUrlRef.current);
+        uploadPreviewUrlRef.current = "";
+        setUploadPreviewUrl("");
+      }
+
+      setActiveDocument({
+        kind: "sample",
+        id: sampleDocument.id,
+        title: sampleDocument.title,
+        fileName: sampleDocument.fileName,
+        fileType: sampleDocument.fileType,
+        sizeLabel: sampleDocument.sizeLabel,
+        status: sampleDocument.status,
+      });
+      setSelectedFiles([]);
+      setParsedChunks([]);
+      setParseStatus(
+        citation.pageNumber
+          ? `已定位到 ${sampleDocument.title} 第 ${citation.pageNumber} 页。`
+          : `已定位到 ${sampleDocument.title}。`,
+      );
+      setSaveStatus("");
+      setIsDirectoryOpen(false);
+    }
+
+    setPreviewPageNumber(citation.pageNumber ?? citation.pptSlideNumber ?? null);
     setHighlightedChunkId(citation.id);
-    chunkRefs.current[citation.id]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
+    window.setTimeout(() => {
+      chunkRefs.current[citation.id]?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 0);
   }
 
   return (
@@ -746,7 +789,7 @@ export function CourseWorkspace() {
                 {canInlinePreview ? (
                   <iframe
                     className="h-[430px] w-full rounded-md border border-border bg-background"
-                    src={documentPreviewUrl}
+                    src={documentPreviewUrlWithLocation}
                     title={`${activeDocument.title} 预览`}
                   />
                 ) : (
@@ -1291,6 +1334,10 @@ function formatCitationLabel(citation: AnswerCitation) {
       : "source";
 
   return `${citation.title} · ${citation.sourceFile ?? "chunk"} · ${location}`;
+}
+
+function getSampleDocumentUrl(fileName: string) {
+  return `/sample-documents/${encodeURIComponent(fileName)}`;
 }
 
 function formatQuestionType(type: PracticeQuestion["type"]) {

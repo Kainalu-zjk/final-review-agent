@@ -18,16 +18,26 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Sample document not found" }, { status: 404 });
   }
 
-  const filePath = path.join(sampleCourse.sourceFolder, document.fileName);
+  const bundledFilePath = path.join(
+    process.cwd(),
+    "public",
+    "sample-documents",
+    document.fileName,
+  );
+  const localFilePath = path.join(sampleCourse.sourceFolder, document.fileName);
   let bytes: Buffer;
 
   try {
-    bytes = await readFile(filePath);
+    bytes = await readFile(bundledFilePath);
   } catch {
-    return NextResponse.json(
-      { error: "Sample document file is not available on this machine" },
-      { status: 404 },
-    );
+    try {
+      bytes = await readFile(localFilePath);
+    } catch {
+      return NextResponse.json(
+        { error: "Sample document file is not available" },
+        { status: 404 },
+      );
+    }
   }
 
   return new Response(new Uint8Array(bytes), {

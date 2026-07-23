@@ -269,6 +269,18 @@ describe("Home", () => {
         name: "定位引用 Monetary and Fiscal Policy · 9-IPPTChap012-monetary and Fiscal Policy.pdf · p.11",
       }),
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "定位引用 Monetary and Fiscal Policy · 9-IPPTChap012-monetary and Fiscal Policy.pdf · p.11",
+      }),
+    );
+    expect(screen.getByLabelText("当前预览资料")).toHaveTextContent(
+      "9-IPPTChap012-monetary and Fiscal Policy.pdf",
+    );
+    expect(screen.getByTitle("Monetary and Fiscal Policy 预览")).toHaveAttribute(
+      "src",
+      "/sample-documents/9-IPPTChap012-monetary%20and%20Fiscal%20Policy.pdf#page=11",
+    );
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/qa/stream",
       expect.objectContaining({
