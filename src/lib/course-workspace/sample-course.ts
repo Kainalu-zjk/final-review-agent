@@ -134,7 +134,7 @@ export const sampleCourse = {
       page: 3,
       heading: "GDP, GNP and national income identities",
       content:
-        "This preview represents the Markdown chunk that will be produced from the macroeconomics slides. It keeps the source file, page number and heading so later answers can cite the original courseware.",
+        "National income accounting builds the measurement language of macroeconomics. GDP measures final goods and services produced within a country, and the expenditure identity writes output as Y = C + I + G + NX. The chapter distinguishes GDP, GNP, national income, disposable income, real versus nominal values, and price indexes, so later models can explain output, inflation and living standards with consistent definitions.",
     },
     {
       id: "chunk-as-ad-001",
@@ -143,7 +143,7 @@ export const sampleCourse = {
       page: 6,
       heading: "Short-run output and price adjustment",
       content:
-        "The left reading pane will show cleaned Markdown paragraphs. RAPTOR leaf nodes will point back to these chunks, while summary nodes will explain broader links across chapters.",
+        "The aggregate demand and aggregate supply framework connects spending decisions with output and prices. In the short run, demand shocks can move output away from potential output because prices and wages adjust slowly. In the longer run, adjustment in wages, expectations and prices pushes the economy back toward potential output, changing the price level rather than permanently changing real output.",
     },
     {
       id: "chunk-policy-001",
@@ -152,7 +152,34 @@ export const sampleCourse = {
       page: 11,
       heading: "Policy mix and stabilization",
       content:
-        "Question generation and grading will reuse the same source metadata. When a student misses a policy mechanism, the wrong-answer entry can connect back to this chunk and its knowledge point.",
+        "Fiscal policy changes government spending and taxes, shifting planned expenditure and aggregate demand. Monetary policy changes money supply or interest rates, influencing investment, consumption and exchange rates. Stabilization policy compares the size and timing of multipliers, crowding out, interest-rate responses and inflation pressure, so a policy mix can support output without creating excessive price instability.",
+    },
+    {
+      id: "chunk-growth-001",
+      title: "Growth, Accumulation and Policy",
+      sourceFile: "3-IPPTChap003-004-growth, accumulation and policy-new-4.pdf",
+      page: 8,
+      heading: "Capital accumulation, productivity and steady-state growth",
+      content:
+        "Growth analysis explains why living standards rise over time. Capital accumulation increases output per worker but faces diminishing returns; saving and investment affect the level of output, while sustained long-run growth depends on productivity, technology and human capital. Policy discussions focus on saving incentives, education, institutions, innovation and the trade-off between current consumption and future productive capacity.",
+    },
+    {
+      id: "chunk-phillips-001",
+      title: "Inflation, Unemployment and the Phillips Curve",
+      sourceFile: "6-IPPTChap007-008-Inflation and Unemployment -2-3.pdf",
+      page: 10,
+      heading: "Expectations, unemployment and inflation dynamics",
+      content:
+        "The Phillips curve links inflation dynamics to unemployment, output gaps and expectations. In the short run, expansionary demand can reduce unemployment but may raise inflation. In the long run, expected inflation adjusts, so unemployment tends back toward the natural rate. This makes expectations, credibility and supply shocks central to understanding disinflation and stabilization policy.",
+    },
+    {
+      id: "chunk-is-lm-001",
+      title: "Money, Interest and Income",
+      sourceFile: "8-IPPTChap011-16-money, interest,and income.pdf",
+      page: 9,
+      heading: "Goods-market and money-market equilibrium",
+      content:
+        "The IS-LM framework studies short-run equilibrium in goods and money markets. The IS curve summarizes combinations of output and interest rates where planned spending equals output; the LM curve summarizes money-market equilibrium. Fiscal expansion tends to shift IS right, raising output and interest rates, while monetary expansion shifts LM right, lowering interest rates and raising output in the short run.",
     },
   ] satisfies PreviewChunk[],
 } as const;

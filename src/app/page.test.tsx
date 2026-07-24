@@ -99,7 +99,7 @@ describe("Home", () => {
       screen.queryByRole("region", { name: "课程资料目录" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText(/RAPTOR leaf nodes will point back to these chunks/),
+      screen.getByText(/wages adjust slowly/),
     ).toBeInTheDocument();
   });
 

@@ -16,6 +16,11 @@ test("course workspace previews documents and switches learning modes", async ({
 
   await page.getByRole("button", { name: "课程目录" }).click();
   await expect(page.getByLabel("课程资料目录")).toBeVisible();
+  await expect(page.getByLabel("课程资料列表")).toBeVisible();
+  const directoryCanScroll = await page
+    .getByLabel("课程资料列表")
+    .evaluate((element) => element.scrollHeight > element.clientHeight);
+  expect(directoryCanScroll).toBe(true);
   await page.getByRole("button", { name: /Aggregate Supply and Demand/ }).click();
   await expect(page.getByLabel("当前预览资料")).toContainText(
     "4-IPPTChap005-Aggregate Supply and Demand-5.5.pdf",

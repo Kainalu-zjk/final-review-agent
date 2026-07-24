@@ -682,7 +682,10 @@ export function CourseWorkspace() {
                       关闭
                     </Button>
                   </div>
-                  <ScrollArea className="flex-1">
+                  <div
+                    aria-label="课程资料列表"
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+                  >
                     <div className="space-y-2 p-4">
                       {sampleCourse.documents.map((document) => (
                         <button
@@ -717,7 +720,7 @@ export function CourseWorkspace() {
                         </button>
                       ))}
                     </div>
-                  </ScrollArea>
+                  </div>
                 </section>
               </div>
             ) : null}
