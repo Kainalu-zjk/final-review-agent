@@ -629,7 +629,7 @@ export function CourseWorkspace() {
               className="sr-only"
               type="file"
               multiple
-              accept=".pdf,.ppt,.pptx,.docx,.md,.markdown"
+              accept=".pdf,.pptx,.docx,.md,.markdown"
               onChange={handleSelectedFiles}
             />
           </div>
@@ -641,7 +641,7 @@ export function CourseWorkspace() {
               <div>
                 <h2 className="text-base font-semibold">资料预览</h2>
                 <p className="text-xs text-muted-foreground">
-                  PDF/PPT 原件预览与引用定位
+                  PDF 原件预览，Office/Markdown 转分段
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -802,7 +802,7 @@ export function CourseWorkspace() {
                       {activeDocument.fileType} 文件已选中
                     </p>
                     <p className="mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
-                      浏览器当前不能直接内嵌预览 PPT/PPTX/DOCX。点击“解析预览”后可在下方查看转换后的 Markdown 分段。
+                      浏览器当前不能直接内嵌预览 PPTX/DOCX/Markdown 原件。点击“解析预览”后可在下方查看转换后的 Markdown 分段；PDF 可直接在上方预览。
                     </p>
                   </div>
                 )}
