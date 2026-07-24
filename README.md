@@ -1,49 +1,131 @@
 # Final Review Agent
 
-面向大学生期末复习的多用户 AI 学习 Agent。用户上传课程资料后，系统会解析资料、构建 RAPTOR 知识树，并支持基于资料的问答、题库练习、AI 批改和错题再练。
+面向大学生期末复习场景的多用户 AI 学习 Agent。用户上传课程资料后，系统将课程文件转换为 Markdown 分段，构建面向 RAG/RAPTOR 的知识结构，并提供基于资料的问答、题库练习、AI 批改和错题再练。
 
-当前交付状态、成品定义和部署收口步骤见 [RELEASE.md](./RELEASE.md)。
+在线演示：
+
+[https://foundation-eta-olive.vercel.app](https://foundation-eta-olive.vercel.app)
+
+当前版本已经内置一组中级宏观经济学 PDF 样例，可直接体验课程目录、PDF 预览、引用定位、样例问答和题库/错题工作台。完整生产模式需要配置 Neon、DeepSeek、Jina、Resend 和 Vercel Blob 环境变量。
+
+## 功能概览
+
+- 课程工作台：登录后进入课程复习界面，左侧资料预览，右侧学习模式。
+- 资料上传：支持 PDF、PPTX、DOCX、Markdown。
+- 资料预览：PDF 原件可直接预览；PPTX、DOCX、Markdown 会转换为 Markdown 分段后在主预览区阅读。
+- 课程目录：内置样例课件目录，可滚动选择长列表文件。
+- 引用定位：AI 回答中的引用可定位到左侧 PDF 页码和对应分段。
+- AI 问答：正式模式基于检索结果回答；环境变量未配齐时提供内置样例问答演示。
+- AI 题库：支持选择题、简答题、综合题生成和答题入口。
+- AI 批改：返回得分、命中知识点、缺失点和改进答案。
+- 错题本：保存错题，支持按课程继续再练。
 
 ## 技术栈
 
-- Next.js App Router + TypeScript + Tailwind + shadcn/ui
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
 - Better Auth 邮箱验证码登录
-- Neon PostgreSQL + pgvector + Drizzle
+- Resend 邮件验证码
+- Neon PostgreSQL + pgvector
+- Drizzle ORM
 - Vercel Blob private 文件存储
-- DeepSeek API 负责摘要、问答、出题、批改
-- Jina Embeddings v3 负责 chunk / RAPTOR 节点向量
+- DeepSeek API 生成摘要、问答、出题和批改
+- Jina Embeddings v3 生成 chunk 与 RAPTOR 节点向量
+- Vitest + Playwright
+
+## 核心流程
+
+```text
+课程资料
+  -> PDF/PPTX/DOCX/Markdown 转 Markdown
+  -> 清洗文本
+  -> 带来源信息切 chunk
+  -> Jina Embedding
+  -> RAPTOR 聚类与摘要节点
+  -> 同时检索原文 chunk 和高层摘要
+  -> DeepSeek 基于检索上下文生成回答/题目/批改
+```
+
+每个 chunk 会保留：
+
+- 来源文件
+- 页码或 PPT 页号
+- 标题
+- 分段内容
+- 所属课程和用户
+
+## 数据模型
+
+核心实体包括：
+
+- User
+- Course
+- Document
+- Chunk
+- RAPTORNode
+- Conversation
+- Question
+- Submission
+- WrongAnswer
+
+所有业务数据都按用户和课程隔离。
+
+## 当前状态
+
+已完成：
+
+- Next.js 项目骨架
+- Better Auth 邮箱验证码登录基础
+- Drizzle/Neon 数据模型
+- 课程工作台 UI
+- 样例 PDF 课程目录
+- PDF 原件预览
+- PPTX/DOCX/Markdown 转换预览
+- Markdown chunk 分段展示
+- 样例问答与引用定位
+- 题库和错题本基础交互
+- Vercel 生产部署
+
+进行中/待完善：
+
+- 上传文件接入 Vercel Blob private 存储
+- 后台异步解析流水线
+- 真实 RAPTOR 构建工作流
+- 生产数据库迁移与数据写入
+- 真实 DeepSeek + Jina + Neon 闭环
+- 更完整的 E2E 验证
 
 ## 本地启动
 
-1. 安装依赖：
+安装依赖：
 
 ```powershell
 npm install
 ```
 
-2. 创建本地环境变量：
+创建本地环境变量：
 
 ```powershell
 Copy-Item .env.example .env.local
 ```
 
-然后填写 `.env.local`。不要提交 `.env.local` 或任何真实密钥。
-
-3. 运行开发服务：
+启动开发服务：
 
 ```powershell
 npm.cmd run dev -- --port 3000
 ```
 
-4. 打开：
+打开：
 
 ```text
 http://localhost:3000
 ```
 
-## 必需环境变量
+## 环境变量
 
-这些变量必须配置在 Vercel Environment Variables 中：
+生产环境应配置在 Vercel Environment Variables 中。不要把真实密钥提交到 Git。
 
 ```text
 DATABASE_URL
@@ -58,12 +140,12 @@ BLOB_READ_WRITE_TOKEN
 
 说明：
 
-- `DATABASE_URL`：Neon PostgreSQL 连接串，生产环境应开启 SSL。
+- `DATABASE_URL`：Neon PostgreSQL 连接串，例如 `postgresql://...?...sslmode=require`。
 - `BETTER_AUTH_SECRET`：至少 32 个字符的随机字符串。
-- `BETTER_AUTH_URL`：生产域名，例如 `https://your-app.vercel.app`。
-- `RESEND_API_KEY`：Resend API key，通常以 `re_` 开头。
-- `EMAIL_FROM`：验证码邮件发件人，例如 `Final Review Agent <auth@example.com>`。
-- `DEEPSEEK_API_KEY`：DeepSeek 生成模型 API key。
+- `BETTER_AUTH_URL`：生产站点 URL，例如 `https://foundation-eta-olive.vercel.app`。
+- `RESEND_API_KEY`：Resend 邮件 API key。
+- `EMAIL_FROM`：验证码邮件发件人。
+- `DEEPSEEK_API_KEY`：DeepSeek API key。
 - `JINA_API_KEY`：Jina Embeddings API key。
 - `BLOB_READ_WRITE_TOKEN`：Vercel Blob 读写 token。
 
@@ -75,121 +157,42 @@ BLOB_READ_WRITE_TOKEN
 npm.cmd run db:generate
 ```
 
-应用迁移到 Neon：
+应用迁移：
 
 ```powershell
-$env:DATABASE_URL="postgresql://USER:PASSWORD@HOST/final_review?sslmode=require"
+$env:DATABASE_URL="postgresql://USER:PASSWORD@HOST/neondb?sslmode=require"
 npm.cmd run db:migrate
-```
-
-当前迁移文件位于 `drizzle/`。生产部署前至少应应用到最新迁移。
-
-## 部署到 Vercel
-
-推荐顺序：
-
-1. 在 Vercel 创建或连接项目。
-2. 绑定 Neon PostgreSQL 和 Vercel Blob。
-3. 在 Vercel Environment Variables 中配置上面列出的全部变量。
-4. 在本地或 CI 中执行部署前预检：
-
-```powershell
-npm.cmd run deploy:preflight
-```
-
-该命令会检查 `.env.local` 是否包含真实的必需变量，然后依次执行单元测试、真实课件解析 smoke、真实课件 RAPTOR smoke、真实课件检索 smoke、lint、生产构建和课程工作台 E2E。
-
-准备最终上线前，再用真实 DeepSeek 和 Jina key 执行一次 AI 连通性检查：
-
-```powershell
-npm.cmd run ai:smoke
-```
-
-5. 应用数据库迁移：
-
-```powershell
-npm.cmd run db:migrate
-```
-
-6. 推送代码触发 Vercel 部署，或使用 Vercel CLI：
-
-```powershell
-vercel deploy --prod
-```
-
-## 部署后 Smoke Test
-
-部署完成后检查：
-
-```powershell
-npm.cmd run deploy:smoke -- https://your-app.vercel.app
-```
-
-该命令会请求：
-
-```text
-GET /api/health
-```
-
-预期：
-
-- 环境变量完整：HTTP `200`，响应 `ok: true`。
-- 有缺失或格式错误：HTTP `503`，响应会列出失败的变量名，但不会暴露 secret 值。
-
-然后手动验证：
-
-- 邮箱验证码登录可发送邮件。
-- 上传入口可选择课程资料。
-- 资料解析 API 可返回 Markdown chunk。
-- RAPTOR 构建 API 可写入摘要节点。
-- AI 问答能返回引用。
-- AI 题库能生成题目、提交批改、保存错题。
-- 错题本刷新后能读取数据库错题，并支持再练。
-
-## 演示前快速检查
-
-如果本机有课程样例目录：
-
-```text
-C:\Users\Administrator\Desktop\2026-中级宏观经济学-全英-pdf
-```
-
-演示前可以执行：
-
-```powershell
-npm.cmd run demo:ready
-```
-
-该命令不需要真实云端 API key，会确认样例 PDF 存在、真实课件可解析、RAPTOR 分层树可构建、叶子 chunk 与高层摘要可同时检索，并打开本地工作台 E2E smoke。
-
-如果要一条命令完成自检并启动本地演示：
-
-```powershell
-npm.cmd run demo:start
 ```
 
 ## 常用命令
 
 ```powershell
 npm.cmd test
-npm.cmd run sample:parse
-npm.cmd run sample:raptor
-npm.cmd run sample:retrieve
-npm.cmd run demo:ready
-npm.cmd run demo:start
 npm.cmd run lint
 npm.cmd run build
 npm.cmd run test:e2e
-npm.cmd run deploy:preflight
-npm.cmd run ai:smoke
-npm.cmd run deploy:smoke -- https://your-app.vercel.app
+npm.cmd run demo:ready
+npm.cmd run demo:start
+npm.cmd run deploy:smoke -- https://foundation-eta-olive.vercel.app
 npm.cmd run db:generate
 npm.cmd run db:migrate
 ```
 
-## 注意事项
+## 验证记录
 
-- 不要把任何 API key 写入代码或提交到 Git。
-- 不要在浏览器端使用 `NEXT_PUBLIC_` 暴露 DeepSeek、Jina、Resend、Blob 或数据库密钥。
+近期验证通过：
+
+- Vitest 单元测试
+- Playwright 课程工作台 E2E
+- ESLint
+- Next.js production build
+- Vercel production deploy
+- 线上 PDF 静态资源访问
+- 线上样例问答流式返回
+
+## 安全注意
+
+- 不要提交 `.env.local`。
+- 不要在浏览器端暴露 DeepSeek、Jina、Resend、Blob 或数据库密钥。
 - Vercel Blob 文件应保持 private。
-- 问答、出题和批改必须基于检索上下文，不能让模型脱离资料自由编造。
+- 正式模式下，问答、出题和批改必须基于检索上下文，不能让模型脱离课程资料自由编造。
