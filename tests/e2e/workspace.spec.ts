@@ -11,7 +11,7 @@ test("course workspace previews documents and switches learning modes", async ({
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "期末复习工作台" })).toBeVisible();
-  await expect(page.getByLabel("PDF或PPT预览")).toBeVisible();
+  await expect(page.getByLabel("资料主预览")).toBeVisible();
   await expect(page.getByText("National Income Accounting").first()).toBeVisible();
 
   await page.getByRole("button", { name: "课程目录" }).click();

@@ -31,7 +31,7 @@ describe("Home", () => {
       screen.getByRole("heading", { level: 2, name: "资料预览" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "PDF或PPT预览" }),
+      screen.getByRole("region", { name: "资料主预览" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("National Income Accounting").length).toBeGreaterThan(
       0,
@@ -137,6 +137,10 @@ describe("Home", () => {
     fireEvent.click(screen.getByRole("button", { name: "解析预览" }));
 
     expect(await screen.findByText("已解析 1 个 chunk")).toBeInTheDocument();
+    expect(screen.getByText("转换预览")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("转换预览片段 GDP"),
+    ).toHaveTextContent("GDP measures final goods and services.");
     expect(screen.getAllByText("GDP").length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/documents/parse",

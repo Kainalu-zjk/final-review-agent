@@ -523,6 +523,7 @@ export function CourseWorkspace() {
   const canInlinePreview =
     activeDocument.fileType.toLowerCase() === "pdf" &&
     Boolean(documentPreviewUrlWithLocation);
+  const canConvertedPreview = !canInlinePreview && parsedChunks.length > 0;
 
   function previewSampleDocument(document: (typeof sampleCourse.documents)[number]) {
     if (uploadPreviewUrlRef.current) {
@@ -788,13 +789,48 @@ export function CourseWorkspace() {
                 ) : null}
               </section>
 
-              <section aria-label="PDF或PPT预览" className="flex-1 bg-muted/10 p-4">
+              <section aria-label="资料主预览" className="flex-1 bg-muted/10 p-4">
                 {canInlinePreview ? (
                   <iframe
                     className="h-[430px] w-full rounded-md border border-border bg-background"
                     src={documentPreviewUrlWithLocation}
                     title={`${activeDocument.title} 预览`}
                   />
+                ) : canConvertedPreview ? (
+                  <div className="h-[430px] overflow-y-auto rounded-md border border-border bg-background">
+                    <div className="border-b border-border bg-muted/30 px-4 py-3">
+                      <p className="text-sm font-medium">转换预览</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {activeDocument.fileType} 已转换为 Markdown 分段，可滚动阅读。
+                      </p>
+                    </div>
+                    <div className="space-y-4 p-4">
+                      {visibleChunks.map((chunk) => (
+                        <article
+                          aria-label={`转换预览片段 ${chunk.title}`}
+                          className={
+                            chunk.id === highlightedChunkId
+                              ? "rounded-md border border-primary bg-primary/5 p-4 ring-2 ring-primary/30"
+                              : "rounded-md border border-border bg-card p-4"
+                          }
+                          key={`preview-${chunk.id}`}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="outline" className="rounded-md">
+                              {chunk.title}
+                            </Badge>
+                            <span className="text-xs text-muted-foreground">
+                              {chunk.sourceFile}
+                              {chunk.page ? ` · p.${chunk.page}` : ""}
+                            </span>
+                          </div>
+                          <p className="mt-3 whitespace-pre-wrap text-sm leading-6">
+                            {chunk.content}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
                 ) : (
                   <div className="flex h-[430px] flex-col items-center justify-center rounded-md border border-dashed border-border bg-background p-6 text-center">
                     <FileText className="size-10 text-muted-foreground" />
@@ -802,7 +838,7 @@ export function CourseWorkspace() {
                       {activeDocument.fileType} 文件已选中
                     </p>
                     <p className="mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
-                      浏览器当前不能直接内嵌预览 PPTX/DOCX/Markdown 原件。点击“解析预览”后可在下方查看转换后的 Markdown 分段；PDF 可直接在上方预览。
+                      浏览器当前不能直接内嵌预览 PPTX/DOCX/Markdown 原件。点击“解析预览”后可在这里查看转换后的 Markdown 预览；PDF 可直接显示原件。
                     </p>
                   </div>
                 )}
