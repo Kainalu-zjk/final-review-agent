@@ -8,6 +8,26 @@
 
 当前版本已经内置一组中级宏观经济学 PDF 样例，可直接体验课程目录、PDF 预览、引用定位和题库/错题工作台。完整生产模式需要配置 Neon、Resend、Vercel Blob 和服务端加密密钥；DeepSeek 与 Jina Key 由每个登录用户在网页内单独填写。
 
+## 页面预览
+
+### 课程工作台
+
+![课程工作台：左侧 PDF 资料预览，右侧 AI 问答、题库和错题本模式](docs/images/workspace-overview.jpg)
+
+课程工作台采用左右双栏：左侧用于 PDF/PPT/DOCX/Markdown 资料预览和引用分段定位，右侧用于 AI 问答、题库练习、AI 批改与错题再练。
+
+### 课程目录
+
+![课程目录：可滚动选择宏观经济学样例课件](docs/images/course-directory.jpg)
+
+课程目录以弹层方式打开，避免挤占左侧主预览区域；长文件名会换行展示，长列表支持滚动选择。
+
+### 个人 API 设置
+
+![个人 API 设置：每个登录账户单独保存 DeepSeek 与 Jina API Key](docs/images/api-settings.jpg)
+
+每个登录账户单独配置 DeepSeek 与 Jina API Key。服务端只保存加密密文和尾号，AI 问答、RAPTOR、出题和批改都会使用当前用户自己的 Key。
+
 ## 功能概览
 
 - 课程工作台：登录后进入课程复习界面，左侧资料预览，右侧学习模式。
