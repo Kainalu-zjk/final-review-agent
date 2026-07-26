@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { chunks, questions, raptorNodes, submissions, wrongAnswers } from "./schema";
+import {
+  chunks,
+  questions,
+  raptorNodes,
+  submissions,
+  userApiKeys,
+  wrongAnswers,
+} from "./schema";
 
 describe("database schema", () => {
   it("stores embeddings for chunks and RAPTOR summary nodes", () => {
@@ -18,5 +25,12 @@ describe("database schema", () => {
     expect(submissions.userAnswer.name).toBe("user_answer");
     expect(wrongAnswers.knowledgePoints.name).toBe("knowledge_points");
     expect(wrongAnswers.missingPoints.name).toBe("missing_points");
+  });
+
+  it("stores encrypted per-user provider API keys", () => {
+    expect(userApiKeys.ownerId.name).toBe("owner_id");
+    expect(userApiKeys.provider.name).toBe("provider");
+    expect(userApiKeys.encryptedKey.name).toBe("encrypted_key");
+    expect(userApiKeys.keyLast4.name).toBe("key_last4");
   });
 });

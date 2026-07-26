@@ -4,6 +4,7 @@ import type {
   PracticeQuestion,
   SubmitQuestionAnswerResult,
 } from "@/lib/questions/service";
+import { getUserApiKeyErrorResponse } from "@/lib/user-api-keys/service";
 
 type SessionValue = {
   user?: {
@@ -60,12 +61,27 @@ export function createPostHandler(dependencies: PostHandlerDependencies) {
       );
     }
 
-    const result = await dependencies.submitAnswer({
-      ownerId,
-      courseId,
-      question,
-      userAnswer,
-    });
+    let result: SubmitQuestionAnswerResult;
+
+    try {
+      result = await dependencies.submitAnswer({
+        ownerId,
+        courseId,
+        question,
+        userAnswer,
+      });
+    } catch (error) {
+      const response = getUserApiKeyErrorResponse(error);
+
+      if (response) {
+        return NextResponse.json(
+          { error: response.error },
+          { status: response.status },
+        );
+      }
+
+      throw error;
+    }
 
     return NextResponse.json(result);
   };

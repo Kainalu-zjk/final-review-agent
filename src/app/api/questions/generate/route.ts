@@ -7,23 +7,32 @@ import { getDatabase } from "@/lib/db";
 import { generateCourseQuestions } from "@/lib/questions/service";
 import { createDrizzleRetrievalRepository } from "@/lib/retrieval/repository";
 import { retrieveCourseContext } from "@/lib/retrieval/service";
+import { getUserAiKeys } from "@/lib/user-api-keys/service";
 
 import { createPostHandler } from "./handler";
 
 export async function POST(request: Request) {
-  const jina = createJinaEmbeddingClient({
-    task: "retrieval.query",
-  });
-  const deepseek = createDeepSeekClient();
-  const repository = createDrizzleRetrievalRepository(getDatabase());
+  const db = getDatabase();
+  const repository = createDrizzleRetrievalRepository(db);
 
   return createPostHandler({
     getSession: async () =>
       getAuth().api.getSession({
         headers: await headers(),
       }),
-    generateQuestions: (input) =>
-      generateCourseQuestions({
+    generateQuestions: async (input) => {
+      const keys = await getUserAiKeys({
+        db,
+        ownerId: input.ownerId,
+        providers: ["deepseek", "jina"],
+      });
+      const jina = createJinaEmbeddingClient({
+        apiKey: keys.jina,
+        task: "retrieval.query",
+      });
+      const deepseek = createDeepSeekClient({ apiKey: keys.deepseek });
+
+      return generateCourseQuestions({
         ...input,
         generateQuestions: deepseek.generateQuestionsWithContext,
         retrieveContext: (retrievalInput) =>
@@ -32,6 +41,7 @@ export async function POST(request: Request) {
             embedTexts: jina.embedTexts,
             repository,
           }),
-      }),
+      });
+    },
   })(request);
 }

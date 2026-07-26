@@ -43,6 +43,13 @@
       "when": 1784799269111,
       "tag": "0005_large_archangel",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1785037201724,
+      "tag": "0006_slim_white_queen",
+      "breakpoints": true
     }
   ]
 }

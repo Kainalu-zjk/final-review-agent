@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   vector,
 } from "drizzle-orm/pg-core";
@@ -29,6 +30,8 @@ export const questionType = pgEnum("question_type", [
   "short_answer",
   "comprehensive",
 ]);
+
+export const apiKeyProvider = pgEnum("api_key_provider", ["deepseek", "jina"]);
 
 const embeddingDimensions = 1024;
 
@@ -122,6 +125,31 @@ export const rateLimit = pgTable("rate_limit", {
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
+
+export const userApiKeys = pgTable(
+  "user_api_keys",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    provider: apiKeyProvider("provider").notNull(),
+    encryptedKey: text("encrypted_key").notNull(),
+    keyLast4: text("key_last4").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("user_api_keys_owner_provider_idx").on(
+      table.ownerId,
+      table.provider,
+    ),
+  ],
+);
 
 export const courses = pgTable("courses", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -289,6 +317,8 @@ export const wrongAnswers = pgTable(
 
 export type CourseRow = typeof courses.$inferSelect;
 export type NewCourseRow = typeof courses.$inferInsert;
+export type UserApiKeyRow = typeof userApiKeys.$inferSelect;
+export type NewUserApiKeyRow = typeof userApiKeys.$inferInsert;
 export type DocumentRow = typeof documents.$inferSelect;
 export type NewDocumentRow = typeof documents.$inferInsert;
 export type ChunkRow = typeof chunks.$inferSelect;

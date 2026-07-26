@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { getUserApiKeyErrorResponse } from "@/lib/user-api-keys/service";
+
 type SessionValue = {
   user?: {
     id?: string;
@@ -38,11 +40,26 @@ export function createPostHandler(dependencies: PostHandlerDependencies) {
       );
     }
 
-    const result = await dependencies.buildTree({
-      ownerId,
-      courseId,
-      ...(documentId ? { documentId } : {}),
-    });
+    let result: { nodeCount: number };
+
+    try {
+      result = await dependencies.buildTree({
+        ownerId,
+        courseId,
+        ...(documentId ? { documentId } : {}),
+      });
+    } catch (error) {
+      const response = getUserApiKeyErrorResponse(error);
+
+      if (response) {
+        return NextResponse.json(
+          { error: response.error },
+          { status: response.status },
+        );
+      }
+
+      throw error;
+    }
 
     return NextResponse.json(result);
   };

@@ -4,37 +4,35 @@ import { createDeepSeekClient } from "@/lib/ai/deepseek";
 import { createJinaEmbeddingClient } from "@/lib/ai/jina";
 import { getAuth } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
-import {
-  hasConfiguredQaEnvironment,
-  streamSampleCourseQuestion,
-} from "@/lib/qa/sample-demo";
 import { streamCourseQuestionAnswer } from "@/lib/qa/service";
 import { createDrizzleRetrievalRepository } from "@/lib/retrieval/repository";
 import { retrieveCourseContext } from "@/lib/retrieval/service";
+import { getUserAiKeys } from "@/lib/user-api-keys/service";
 
 import { createPostHandler } from "./handler";
 
 export async function POST(request: Request) {
-  if (!hasConfiguredQaEnvironment()) {
-    return createPostHandler({
-      getSession: async () => ({ user: { id: "sample-user" } }),
-      streamQuestion: ({ question }) => streamSampleCourseQuestion({ question }),
-    })(request);
-  }
-
-  const jina = createJinaEmbeddingClient({
-    task: "retrieval.query",
-  });
-  const deepseek = createDeepSeekClient();
-  const repository = createDrizzleRetrievalRepository(getDatabase());
+  const db = getDatabase();
+  const repository = createDrizzleRetrievalRepository(db);
 
   return createPostHandler({
     getSession: async () =>
       getAuth().api.getSession({
         headers: await headers(),
       }),
-    streamQuestion: (input) =>
-      streamCourseQuestionAnswer({
+    streamQuestion: async (input) => {
+      const keys = await getUserAiKeys({
+        db,
+        ownerId: input.ownerId,
+        providers: ["deepseek", "jina"],
+      });
+      const jina = createJinaEmbeddingClient({
+        apiKey: keys.jina,
+        task: "retrieval.query",
+      });
+      const deepseek = createDeepSeekClient({ apiKey: keys.deepseek });
+
+      return streamCourseQuestionAnswer({
         ...input,
         generateAnswerStream: deepseek.streamAnswerWithContext,
         retrieveContext: (retrievalInput) =>
@@ -43,6 +41,7 @@ export async function POST(request: Request) {
             embedTexts: jina.embedTexts,
             repository,
           }),
-      }),
+      });
+    },
   })(request);
 }

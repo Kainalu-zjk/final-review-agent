@@ -26,9 +26,9 @@ describe("GET /api/health", () => {
         ok: false,
         checks: [
           {
-            name: "DEEPSEEK_API_KEY",
+            name: "APP_ENCRYPTION_KEY",
             ok: false,
-            message: "DEEPSEEK_API_KEY is required",
+            message: "APP_ENCRYPTION_KEY must be at least 32 characters",
           },
         ],
       }),
@@ -41,9 +41,9 @@ describe("GET /api/health", () => {
       ok: false,
       checks: [
         {
-          name: "DEEPSEEK_API_KEY",
+          name: "APP_ENCRYPTION_KEY",
           ok: false,
-          message: "DEEPSEEK_API_KEY is required",
+          message: "APP_ENCRYPTION_KEY must be at least 32 characters",
         },
       ],
     });

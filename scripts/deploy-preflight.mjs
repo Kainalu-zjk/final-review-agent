@@ -7,9 +7,8 @@ const requiredEnv = [
   "BETTER_AUTH_URL",
   "RESEND_API_KEY",
   "EMAIL_FROM",
-  "DEEPSEEK_API_KEY",
-  "JINA_API_KEY",
   "BLOB_READ_WRITE_TOKEN",
+  "APP_ENCRYPTION_KEY",
 ];
 
 const placeholderMarkers = [
@@ -17,7 +16,6 @@ const placeholderMarkers = [
   "USER:PASSWORD",
   "your-app",
   "example.com",
-  "sk_replace",
   "vercel_blob_rw_replace",
 ];
 

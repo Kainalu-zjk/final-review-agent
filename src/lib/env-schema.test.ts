@@ -8,9 +8,8 @@ const validEnv = {
   BETTER_AUTH_URL: "http://localhost:3000",
   RESEND_API_KEY: "re_test_key",
   EMAIL_FROM: "Review Agent <auth@example.com>",
-  DEEPSEEK_API_KEY: "sk-deepseek-test",
-  JINA_API_KEY: "jina_test_key",
   BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
+  APP_ENCRYPTION_KEY: "test-encryption-secret-at-least-thirty-two-chars",
 };
 
 describe("parseServerEnv", () => {
@@ -32,24 +31,28 @@ describe("parseServerEnv", () => {
     ).toThrow("EMAIL_FROM");
   });
 
-  it("requires DeepSeek, Jina, and Vercel Blob credentials for production features", () => {
-    expect(() =>
-      parseServerEnv({
-        ...validEnv,
-        DEEPSEEK_API_KEY: "",
-      }),
-    ).toThrow("DEEPSEEK_API_KEY");
-    expect(() =>
-      parseServerEnv({
-        ...validEnv,
-        JINA_API_KEY: "",
-      }),
-    ).toThrow("JINA_API_KEY");
+  it("requires Vercel Blob and API key encryption credentials for production features", () => {
     expect(() =>
       parseServerEnv({
         ...validEnv,
         BLOB_READ_WRITE_TOKEN: "",
       }),
     ).toThrow("BLOB_READ_WRITE_TOKEN");
+    expect(() =>
+      parseServerEnv({
+        ...validEnv,
+        APP_ENCRYPTION_KEY: "short",
+      }),
+    ).toThrow("APP_ENCRYPTION_KEY");
+  });
+
+  it("does not require platform DeepSeek or Jina keys because each user configures their own", () => {
+    expect(() =>
+      parseServerEnv({
+        ...validEnv,
+        DEEPSEEK_API_KEY: "",
+        JINA_API_KEY: "",
+      }),
+    ).not.toThrow();
   });
 });

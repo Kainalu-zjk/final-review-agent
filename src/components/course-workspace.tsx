@@ -7,16 +7,19 @@ import {
   ClipboardCheck,
   FileText,
   FolderOpen,
+  KeyRound,
   Layers3,
   MessageSquareText,
   PenLine,
   Search,
   SquareArrowOutUpRight,
+  Trash2,
   Upload,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -104,6 +107,15 @@ type WrongAnswerItem = {
   grading: QuestionGrading;
 };
 
+type ApiKeyProvider = "deepseek" | "jina";
+
+type ApiKeyStatus = {
+  provider: ApiKeyProvider;
+  configured: boolean;
+  keyLast4: string;
+  updatedAt: string;
+};
+
 const questionTypeOptions: Array<{
   type: PracticeQuestion["type"];
   label: string;
@@ -170,6 +182,13 @@ export function CourseWorkspace() {
   const [wrongAnswers, setWrongAnswers] = useState<WrongAnswerItem[]>([]);
   const [wrongAnswerStatus, setWrongAnswerStatus] = useState<string>("");
   const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+  const [isApiSettingsOpen, setIsApiSettingsOpen] = useState(false);
+  const [apiKeyStatuses, setApiKeyStatuses] = useState<ApiKeyStatus[]>([]);
+  const [apiKeyForm, setApiKeyForm] = useState<Record<ApiKeyProvider, string>>({
+    deepseek: "",
+    jina: "",
+  });
+  const [apiKeyStatus, setApiKeyStatus] = useState("");
   const [uploadPreviewUrl, setUploadPreviewUrl] = useState("");
   const [learningMode, setLearningMode] = useState<
     "assistant" | "questions" | "wrongs"
@@ -497,6 +516,91 @@ export function CourseWorkspace() {
     );
   }
 
+  async function loadApiKeyStatuses(options?: { silent?: boolean }) {
+    if (!options?.silent) {
+      setApiKeyStatus("正在读取 API 设置...");
+    }
+
+    const response = await fetch("/api/user-api-keys", {
+      method: "GET",
+    });
+
+    if (!response.ok) {
+      if (!options?.silent) {
+        const payload = (await response.json()) as { error?: string };
+        setApiKeyStatus(payload.error ?? "API 设置读取失败");
+      }
+      return;
+    }
+
+    const payload = (await response.json()) as { keys?: ApiKeyStatus[] };
+    setApiKeyStatuses(payload.keys ?? []);
+
+    if (!options?.silent) {
+      setApiKeyStatus("API 设置已同步");
+    }
+  }
+
+  async function saveApiKey(provider: ApiKeyProvider) {
+    const apiKey = apiKeyForm[provider].trim();
+
+    if (!apiKey) {
+      setApiKeyStatus(`请先填写 ${getApiKeyProviderLabel(provider)} API Key`);
+      return;
+    }
+
+    setApiKeyStatus(`正在保存 ${getApiKeyProviderLabel(provider)} API Key...`);
+
+    const response = await fetch("/api/user-api-keys", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ provider, apiKey }),
+    });
+    const payload = (await response.json()) as {
+      key?: ApiKeyStatus;
+      error?: string;
+    };
+
+    if (!response.ok || !payload.key) {
+      setApiKeyStatus(payload.error ?? "API Key 保存失败");
+      return;
+    }
+
+    setApiKeyStatuses((current) => [
+      payload.key as ApiKeyStatus,
+      ...current.filter((item) => item.provider !== provider),
+    ]);
+    setApiKeyForm((current) => ({ ...current, [provider]: "" }));
+    setApiKeyStatus(
+      `${getApiKeyProviderLabel(provider)} 已保存，仅显示尾号 ${payload.key.keyLast4}`,
+    );
+  }
+
+  async function deleteApiKey(provider: ApiKeyProvider) {
+    setApiKeyStatus(`正在删除 ${getApiKeyProviderLabel(provider)} API Key...`);
+
+    const response = await fetch("/api/user-api-keys", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ provider }),
+    });
+    const payload = (await response.json()) as { error?: string };
+
+    if (!response.ok) {
+      setApiKeyStatus(payload.error ?? "API Key 删除失败");
+      return;
+    }
+
+    setApiKeyStatuses((current) =>
+      current.filter((item) => item.provider !== provider),
+    );
+    setApiKeyStatus(`${getApiKeyProviderLabel(provider)} API Key 已删除`);
+  }
+
   function retryWrongAnswer(item: WrongAnswerItem) {
     setPracticeQuestions([item.question]);
     setQuestionAnswers({});
@@ -616,6 +720,17 @@ export function CourseWorkspace() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              className="rounded-md"
+              onClick={() => {
+                setIsApiSettingsOpen(true);
+                void loadApiKeyStatuses();
+              }}
+            >
+              <KeyRound />
+              API 设置
+            </Button>
             <Button variant="outline" className="rounded-md">
               <Search />
               搜索资料
@@ -635,6 +750,105 @@ export function CourseWorkspace() {
             />
           </div>
         </header>
+
+        {isApiSettingsOpen ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
+            <section
+              aria-label="个人 API 设置"
+              className="w-full max-w-2xl rounded-lg border border-border bg-card shadow-lg"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <div>
+                  <h2 className="text-base font-semibold">个人 API 设置</h2>
+                  <p className="text-sm text-muted-foreground">
+                    每个账号单独保存 DeepSeek 与 Jina Key，服务端加密存储。
+                  </p>
+                </div>
+                <Button
+                  className="rounded-md"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsApiSettingsOpen(false)}
+                >
+                  关闭
+                </Button>
+              </div>
+              <div className="space-y-4 p-5">
+                {(["deepseek", "jina"] as ApiKeyProvider[]).map((provider) => {
+                  const status = getApiKeyStatus(apiKeyStatuses, provider);
+
+                  return (
+                    <div
+                      className="rounded-md border border-border bg-background p-4"
+                      key={provider}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-semibold">
+                            {getApiKeyProviderLabel(provider)}
+                          </h3>
+                          <p className="text-xs text-muted-foreground">
+                            {provider === "deepseek"
+                              ? "用于问答、RAPTOR 摘要、出题和批改"
+                              : "用于 chunk 与 RAPTOR 节点向量检索"}
+                          </p>
+                        </div>
+                        {status ? (
+                          <Badge variant="secondary" className="rounded-md">
+                            已配置 · ****{status.keyLast4}
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="rounded-md">
+                            未配置
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                        <Input
+                          aria-label={`${getApiKeyProviderLabel(provider)} API Key`}
+                          autoComplete="off"
+                          className="rounded-md"
+                          placeholder={
+                            provider === "deepseek"
+                              ? "sk-..."
+                              : "jina_... 或 sk-..."
+                          }
+                          type="password"
+                          value={apiKeyForm[provider]}
+                          onChange={(event) =>
+                            setApiKeyForm((current) => ({
+                              ...current,
+                              [provider]: event.target.value,
+                            }))
+                          }
+                        />
+                        <Button
+                          className="rounded-md"
+                          onClick={() => void saveApiKey(provider)}
+                        >
+                          <KeyRound />
+                          保存
+                        </Button>
+                        <Button
+                          className="rounded-md"
+                          disabled={!status}
+                          variant="outline"
+                          onClick={() => void deleteApiKey(provider)}
+                        >
+                          <Trash2 />
+                          删除
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {apiKeyStatus ? (
+                  <p className="text-sm text-muted-foreground">{apiKeyStatus}</p>
+                ) : null}
+              </div>
+            </section>
+          </div>
+        ) : null}
 
         <section className="grid flex-1 gap-4 py-4 lg:grid-cols-[44fr_56fr]">
           <aside className="relative flex min-h-[720px] flex-col overflow-hidden rounded-lg border border-border bg-card">
@@ -1389,6 +1603,17 @@ function formatQuestionType(type: PracticeQuestion["type"]) {
   }
 
   return "综合题";
+}
+
+function getApiKeyProviderLabel(provider: ApiKeyProvider) {
+  return provider === "deepseek" ? "DeepSeek" : "Jina";
+}
+
+function getApiKeyStatus(
+  statuses: ApiKeyStatus[],
+  provider: ApiKeyProvider,
+) {
+  return statuses.find((status) => status.provider === provider);
 }
 
 function getCitationChunks(citations: AnswerCitation[]): ParsedPreviewChunk[] {

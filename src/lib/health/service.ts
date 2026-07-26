@@ -6,9 +6,8 @@ const requiredServerEnvKeys = [
   "BETTER_AUTH_URL",
   "RESEND_API_KEY",
   "EMAIL_FROM",
-  "DEEPSEEK_API_KEY",
-  "JINA_API_KEY",
   "BLOB_READ_WRITE_TOKEN",
+  "APP_ENCRYPTION_KEY",
 ] as const;
 
 export type DeploymentHealth = {

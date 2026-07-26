@@ -20,11 +20,12 @@ const serverEnvSchema = z.object({
     (value) => z.email().safeParse(senderAddress(value)).success,
     "EMAIL_FROM must contain a valid email address",
   ),
-  DEEPSEEK_API_KEY: z.string().min(1, "DEEPSEEK_API_KEY is required"),
-  JINA_API_KEY: z.string().min(1, "JINA_API_KEY is required"),
   BLOB_READ_WRITE_TOKEN: z
     .string()
     .min(1, "BLOB_READ_WRITE_TOKEN is required"),
+  APP_ENCRYPTION_KEY: z
+    .string()
+    .min(32, "APP_ENCRYPTION_KEY must be at least 32 characters"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

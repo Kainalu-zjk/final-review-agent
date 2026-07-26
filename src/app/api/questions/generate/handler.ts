@@ -4,6 +4,7 @@ import type {
   GenerateCourseQuestionsResult,
   QuestionType,
 } from "@/lib/questions/service";
+import { getUserApiKeyErrorResponse } from "@/lib/user-api-keys/service";
 
 type SessionValue = {
   user?: {
@@ -58,12 +59,27 @@ export function createPostHandler(dependencies: PostHandlerDependencies) {
       );
     }
 
-    const result = await dependencies.generateQuestions({
-      ownerId,
-      courseId,
-      questionType,
-      count: getCount(body.count),
-    });
+    let result: GenerateCourseQuestionsResult;
+
+    try {
+      result = await dependencies.generateQuestions({
+        ownerId,
+        courseId,
+        questionType,
+        count: getCount(body.count),
+      });
+    } catch (error) {
+      const response = getUserApiKeyErrorResponse(error);
+
+      if (response) {
+        return NextResponse.json(
+          { error: response.error },
+          { status: response.status },
+        );
+      }
+
+      throw error;
+    }
 
     return NextResponse.json(result);
   };

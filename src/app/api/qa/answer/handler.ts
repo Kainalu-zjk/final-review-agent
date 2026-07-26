@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import type { CourseQuestionAnswer } from "@/lib/qa/service";
+import { getUserApiKeyErrorResponse } from "@/lib/user-api-keys/service";
 
 type SessionValue = {
   user?: {
@@ -47,11 +48,26 @@ export function createPostHandler(dependencies: PostHandlerDependencies) {
       );
     }
 
-    const result = await dependencies.answerQuestion({
-      ownerId,
-      courseId,
-      question,
-    });
+    let result: CourseQuestionAnswer;
+
+    try {
+      result = await dependencies.answerQuestion({
+        ownerId,
+        courseId,
+        question,
+      });
+    } catch (error) {
+      const response = getUserApiKeyErrorResponse(error);
+
+      if (response) {
+        return NextResponse.json(
+          { error: response.error },
+          { status: response.status },
+        );
+      }
+
+      throw error;
+    }
 
     return NextResponse.json(result);
   };

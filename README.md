@@ -6,7 +6,7 @@
 
 [https://foundation-eta-olive.vercel.app](https://foundation-eta-olive.vercel.app)
 
-当前版本已经内置一组中级宏观经济学 PDF 样例，可直接体验课程目录、PDF 预览、引用定位、样例问答和题库/错题工作台。完整生产模式需要配置 Neon、DeepSeek、Jina、Resend 和 Vercel Blob 环境变量。
+当前版本已经内置一组中级宏观经济学 PDF 样例，可直接体验课程目录、PDF 预览、引用定位和题库/错题工作台。完整生产模式需要配置 Neon、Resend、Vercel Blob 和服务端加密密钥；DeepSeek 与 Jina Key 由每个登录用户在网页内单独填写。
 
 ## 功能概览
 
@@ -15,7 +15,7 @@
 - 资料预览：PDF 原件可直接预览；PPTX、DOCX、Markdown 会转换为 Markdown 分段后在主预览区阅读。
 - 课程目录：内置样例课件目录，可滚动选择长列表文件。
 - 引用定位：AI 回答中的引用可定位到左侧 PDF 页码和对应分段。
-- AI 问答：正式模式基于检索结果回答；环境变量未配齐时提供内置样例问答演示。
+- AI 问答：登录用户配置自己的 DeepSeek/Jina Key 后，系统基于检索结果回答。
 - AI 题库：支持选择题、简答题、综合题生成和答题入口。
 - AI 批改：返回得分、命中知识点、缺失点和改进答案。
 - 错题本：保存错题，支持按课程继续再练。
@@ -133,9 +133,8 @@ BETTER_AUTH_SECRET
 BETTER_AUTH_URL
 RESEND_API_KEY
 EMAIL_FROM
-DEEPSEEK_API_KEY
-JINA_API_KEY
 BLOB_READ_WRITE_TOKEN
+APP_ENCRYPTION_KEY
 ```
 
 说明：
@@ -145,9 +144,10 @@ BLOB_READ_WRITE_TOKEN
 - `BETTER_AUTH_URL`：生产站点 URL，例如 `https://foundation-eta-olive.vercel.app`。
 - `RESEND_API_KEY`：Resend 邮件 API key。
 - `EMAIL_FROM`：验证码邮件发件人。
-- `DEEPSEEK_API_KEY`：DeepSeek API key。
-- `JINA_API_KEY`：Jina Embeddings API key。
 - `BLOB_READ_WRITE_TOKEN`：Vercel Blob 读写 token。
+- `APP_ENCRYPTION_KEY`：至少 32 个字符，用于加密用户在网页中保存的 DeepSeek/Jina API Key。
+
+DeepSeek 与 Jina 不再作为平台级环境变量填写。用户登录后在工作台右上角 `API 设置` 中保存自己的 Key，服务端只保存加密后的密文和尾号。
 
 ## 数据库迁移
 

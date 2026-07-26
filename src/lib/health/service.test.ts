@@ -8,9 +8,8 @@ const validEnv = {
   BETTER_AUTH_URL: "https://final-review.example.com",
   RESEND_API_KEY: "re_test_key",
   EMAIL_FROM: "Review Agent <auth@example.com>",
-  DEEPSEEK_API_KEY: "sk-deepseek-test",
-  JINA_API_KEY: "jina_test_key",
   BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
+  APP_ENCRYPTION_KEY: "test-encryption-secret-at-least-thirty-two-chars",
 };
 
 describe("getDeploymentHealth", () => {
@@ -23,9 +22,8 @@ describe("getDeploymentHealth", () => {
         { name: "BETTER_AUTH_URL", ok: true },
         { name: "RESEND_API_KEY", ok: true },
         { name: "EMAIL_FROM", ok: true },
-        { name: "DEEPSEEK_API_KEY", ok: true },
-        { name: "JINA_API_KEY", ok: true },
         { name: "BLOB_READ_WRITE_TOKEN", ok: true },
+        { name: "APP_ENCRYPTION_KEY", ok: true },
       ],
     });
   });
@@ -33,7 +31,7 @@ describe("getDeploymentHealth", () => {
   it("reports individual missing or invalid variables without exposing values", () => {
     const health = getDeploymentHealth({
       ...validEnv,
-      DEEPSEEK_API_KEY: "",
+      APP_ENCRYPTION_KEY: "short",
       BETTER_AUTH_URL: "not-a-url",
     });
 
@@ -46,12 +44,12 @@ describe("getDeploymentHealth", () => {
           message: "BETTER_AUTH_URL must be a valid URL",
         },
         {
-          name: "DEEPSEEK_API_KEY",
+          name: "APP_ENCRYPTION_KEY",
           ok: false,
-          message: "DEEPSEEK_API_KEY is required",
+          message: "APP_ENCRYPTION_KEY must be at least 32 characters",
         },
       ]),
     );
-    expect(JSON.stringify(health)).not.toContain("sk-deepseek-test");
+    expect(JSON.stringify(health)).not.toContain(validEnv.APP_ENCRYPTION_KEY);
   });
 });
